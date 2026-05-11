@@ -1,0 +1,8 @@
+POST http://127.0.0.1:8000/api/register
+Content-Type: application/json
+
+{
+    "name": "test",
+    "email": "test@test.com",
+    "password": "123456"
+}

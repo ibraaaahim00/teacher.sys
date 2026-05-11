@@ -1,0 +1,398 @@
+{
+    "info": {
+        "name": "منصة المدرس التعليمية — API",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "_postman_id": "edu-platform-api-v1"
+    },
+    "variable": [
+        { "key": "base_url", "value": "http://localhost:8000/api", "type": "string" },
+        { "key": "token",    "value": "",                          "type": "string" }
+    ],
+    "item": [
+        {
+            "name": "🔐 Auth",
+            "item": [
+                {
+                    "name": "Register (Student)",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{base_url}}/auth/register",
+                        "header": [{ "key": "Accept", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"محمد طالب\",\n  \"email\": \"new_student@test.com\",\n  \"phone\": \"01012345678\",\n  \"password\": \"password\",\n  \"password_confirmation\": \"password\",\n  \"grade\": \"3\"\n}",
+                            "options": { "raw": { "language": "json" } }
+                        }
+                    }
+                },
+                {
+                    "name": "Login (Teacher)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "var json = pm.response.json();",
+                                    "if (json.token) { pm.collectionVariables.set('token', json.token); }"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{base_url}}/auth/login",
+                        "header": [{ "key": "Accept", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"teacher@demo.com\",\n  \"password\": \"password\"\n}",
+                            "options": { "raw": { "language": "json" } }
+                        }
+                    }
+                },
+                {
+                    "name": "Login (Student)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "var json = pm.response.json();",
+                                    "if (json.token) { pm.collectionVariables.set('token', json.token); }"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{base_url}}/auth/login",
+                        "header": [{ "key": "Accept", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"student01@demo.com\",\n  \"password\": \"password\"\n}",
+                            "options": { "raw": { "language": "json" } }
+                        }
+                    }
+                },
+                {
+                    "name": "Me (Get Current User)",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/auth/me",
+                        "header": [
+                            { "key": "Accept",        "value": "application/json" },
+                            { "key": "Authorization", "value": "Bearer {{token}}" }
+                        ]
+                    }
+                },
+                {
+                    "name": "Logout",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{base_url}}/auth/logout",
+                        "header": [
+                            { "key": "Accept",        "value": "application/json" },
+                            { "key": "Authorization", "value": "Bearer {{token}}" }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "🎓 Public — Courses",
+            "item": [
+                {
+                    "name": "List Courses",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{base_url}}/courses?grade=3",
+                            "query": [{ "key": "grade", "value": "3" }]
+                        },
+                        "header": [{ "key": "Accept", "value": "application/json" }]
+                    }
+                },
+                {
+                    "name": "Get Course Details",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/courses/1",
+                        "header": [{ "key": "Accept", "value": "application/json" }]
+                    }
+                },
+                {
+                    "name": "Get Lesson (Auth Required)",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/courses/1/lessons/1",
+                        "header": [
+                            { "key": "Accept",        "value": "application/json" },
+                            { "key": "Authorization", "value": "Bearer {{token}}" }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "👤 Student — Me",
+            "item": [
+                {
+                    "name": "My Courses",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/me/courses",
+                        "header": [
+                            { "key": "Accept",        "value": "application/json" },
+                            { "key": "Authorization", "value": "Bearer {{token}}" }
+                        ]
+                    }
+                },
+                {
+                    "name": "My Payments",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/me/payments",
+                        "header": [
+                            { "key": "Accept",        "value": "application/json" },
+                            { "key": "Authorization", "value": "Bearer {{token}}" }
+                        ]
+                    }
+                },
+                {
+                    "name": "Track Lesson Progress",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{base_url}}/lessons/1/progress",
+                        "header": [
+                            { "key": "Accept",        "value": "application/json" },
+                            { "key": "Content-Type",  "value": "application/json" },
+                            { "key": "Authorization", "value": "Bearer {{token}}" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"watched_seconds\": 450,\n  \"completed\": false\n}",
+                            "options": { "raw": { "language": "json" } }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "👨‍🏫 Teacher",
+            "item": [
+                {
+                    "name": "Stats",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/teacher/stats",
+                        "header": [
+                            { "key": "Accept",        "value": "application/json" },
+                            { "key": "Authorization", "value": "Bearer {{token}}" }
+                        ]
+                    }
+                },
+                {
+                    "name": "Create Course",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{base_url}}/teacher/courses",
+                        "header": [
+                            { "key": "Accept",        "value": "application/json" },
+                            { "key": "Authorization", "value": "Bearer {{token}}" }
+                        ],
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                { "key": "title",         "value": "كيمياء — الصف الأول",    "type": "text" },
+                                { "key": "description",   "value": "شرح منهج الكيمياء كامل", "type": "text" },
+                                { "key": "grade",         "value": "1",                       "type": "text" },
+                                { "key": "price_monthly", "value": "120",                     "type": "text" },
+                                { "key": "is_published",  "value": "true",                    "type": "text" },
+                                { "key": "cover",         "value": "",                        "type": "file", "disabled": true }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Update Course",
+                    "request": {
+                        "method": "PUT",
+                        "url": "{{base_url}}/teacher/courses/1",
+                        "header": [
+                            { "key": "Accept",        "value": "application/json" },
+                            { "key": "Authorization", "value": "Bearer {{token}}" }
+                        ],
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                { "key": "title",         "value": "أحياء — الصف الأول (محدّث)", "type": "text" },
+                                { "key": "is_published",  "value": "true",                         "type": "text" }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Delete Course",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{base_url}}/teacher/courses/1",
+                        "header": [
+                            { "key": "Accept",        "value": "application/json" },
+                            { "key": "Authorization", "value": "Bearer {{token}}" }
+                        ]
+                    }
+                },
+                {
+                    "name": "Upload Lesson",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{base_url}}/teacher/courses/1/lessons",
+                        "header": [
+                            { "key": "Accept",        "value": "application/json" },
+                            { "key": "Authorization", "value": "Bearer {{token}}" }
+                        ],
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                { "key": "title",            "value": "حصة جديدة",                            "type": "text" },
+                                { "key": "description",      "value": "شرح تفصيلي",                           "type": "text" },
+                                { "key": "video_url",        "value": "https://www.youtube.com/watch?v=test", "type": "text" },
+                                { "key": "order",            "value": "6",                                    "type": "text" },
+                                { "key": "is_free_preview",  "value": "false",                               "type": "text" },
+                                { "key": "duration_seconds", "value": "1200",                                "type": "text" },
+                                { "key": "video",            "value": "",                                    "type": "file", "disabled": true }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Upload Material (PDF)",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{base_url}}/teacher/courses/1/materials",
+                        "header": [
+                            { "key": "Accept",        "value": "application/json" },
+                            { "key": "Authorization", "value": "Bearer {{token}}" }
+                        ],
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                { "key": "title",     "value": "ملخص الباب الأول", "type": "text" },
+                                { "key": "lesson_id", "value": "1",                "type": "text" },
+                                { "key": "file",      "value": "",                 "type": "file" }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Presign Upload",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{base_url}}/teacher/uploads/presign",
+                        "header": [
+                            { "key": "Accept",        "value": "application/json" },
+                            { "key": "Content-Type",  "value": "application/json" },
+                            { "key": "Authorization", "value": "Bearer {{token}}" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"filename\": \"lecture01.mp4\",\n  \"content_type\": \"video/mp4\"\n}",
+                            "options": { "raw": { "language": "json" } }
+                        }
+                    }
+                },
+                {
+                    "name": "List Students",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{base_url}}/teacher/students?grade=3&search=&payment=paid&page=1",
+                            "query": [
+                                { "key": "grade",   "value": "3" },
+                                { "key": "search",  "value": "",  "disabled": true },
+                                { "key": "payment", "value": "paid" },
+                                { "key": "page",    "value": "1" }
+                            ]
+                        },
+                        "header": [
+                            { "key": "Accept",        "value": "application/json" },
+                            { "key": "Authorization", "value": "Bearer {{token}}" }
+                        ]
+                    }
+                },
+                {
+                    "name": "Get Student Details",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/teacher/students/2",
+                        "header": [
+                            { "key": "Accept",        "value": "application/json" },
+                            { "key": "Authorization", "value": "Bearer {{token}}" }
+                        ]
+                    }
+                },
+                {
+                    "name": "Enroll Student",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{base_url}}/teacher/students/2/enroll",
+                        "header": [
+                            { "key": "Accept",        "value": "application/json" },
+                            { "key": "Content-Type",  "value": "application/json" },
+                            { "key": "Authorization", "value": "Bearer {{token}}" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"course_id\": 2\n}",
+                            "options": { "raw": { "language": "json" } }
+                        }
+                    }
+                },
+                {
+                    "name": "Unenroll Student",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{base_url}}/teacher/enrollments/1",
+                        "header": [
+                            { "key": "Accept",        "value": "application/json" },
+                            { "key": "Authorization", "value": "Bearer {{token}}" }
+                        ]
+                    }
+                },
+                {
+                    "name": "Record Payment",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{base_url}}/teacher/payments",
+                        "header": [
+                            { "key": "Accept",        "value": "application/json" },
+                            { "key": "Content-Type",  "value": "application/json" },
+                            { "key": "Authorization", "value": "Bearer {{token}}" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"student_id\": 2,\n  \"course_id\": 1,\n  \"month\": 5,\n  \"year\": 2025,\n  \"amount\": 150,\n  \"status\": \"paid\",\n  \"note\": \"دفع نقدي\"\n}",
+                            "options": { "raw": { "language": "json" } }
+                        }
+                    }
+                },
+                {
+                    "name": "Update Payment Status",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{base_url}}/teacher/payments/1",
+                        "header": [
+                            { "key": "Accept",        "value": "application/json" },
+                            { "key": "Content-Type",  "value": "application/json" },
+                            { "key": "Authorization", "value": "Bearer {{token}}" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"status\": \"paid\"\n}",
+                            "options": { "raw": { "language": "json" } }
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

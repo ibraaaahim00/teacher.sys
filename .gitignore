@@ -1,0 +1,4 @@
+vendor/
+node_modules/
+.env
+learnify-hub-90/
